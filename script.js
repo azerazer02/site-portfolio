@@ -234,6 +234,36 @@ function renderNiveau(id, niveauDefaut) {
   build(current);
 }
 
+// ─── PROGRESSION DE LA PAGE BILANS ───────────────────────────────
+// Chaque barre reprend le niveau estimé de la fiche SAÉ (page Projets),
+// y compris s'il a été modifié en cliquant sur les points.
+function renderBilanProgress() {
+  const niveaux = getNiveaux();
+  document.querySelectorAll('.ac-progress[data-sae]').forEach(row => {
+    const id = row.dataset.sae;
+    const fill = row.querySelector('.progress-fill');
+    const level = row.querySelector('.ac-progress-level');
+    const d = saeData[id];
+
+    // SAÉ sans fiche détaillée : encore en cours
+    if (!d) {
+      if (fill) fill.style.width = '0%';
+      if (level) level.textContent = 'En cours';
+      return;
+    }
+
+    const niveau = niveaux[id] !== undefined ? niveaux[id] : (d.niveauDefaut || 3);
+    if (fill) fill.style.width = (niveau / 4 * 100) + '%';
+    if (level) level.textContent = 'Niveau estimé : ' + NIVEAU_LABELS[niveau] + ' (' + niveau + '/4)';
+  });
+}
+
+// Exécuté immédiatement (script chargé en fin de page) pour que les largeurs
+// soient en place avant l'animation des barres déclenchée au DOMContentLoaded
+if (document.getElementById('page-bilans')) {
+  renderBilanProgress();
+}
+
 // ─── CHARGEMENT DU DÉTAIL DYNAMIQUE ──────────────────────────────
 function loadSAEDetail() {
   const params = new URLSearchParams(window.location.search);
